@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korean Learning Hub — 每日 30 分鐘韓文學習</title>
+<meta name="description" content="為想聽懂 YUJU 的歌、訪談與直播而設計的互動韓文學習平台：文型、單字、聽力、口說跟讀、聽懂 YUJU 專區與錯題複習。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131210">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%23f7f4ee'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23a98a56' stroke-width='3'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='%231c1a17' font-family='Apple SD Gothic Neo,Malgun Gothic,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <button class="brand" data-nav="dashboard" aria-label="回到首頁">
+      <span class="brand-mark ko" aria-hidden="true">한</span>
+      <span class="brand-text">Korean Learning Hub<small>每日 30 分鐘 · 聽懂 YUJU 說什麼</small></span>
+    </button>
+    <div class="header-stats" id="headerStats"></div>
+  </div>
+  <nav class="main-nav" id="mainNav" aria-label="主要功能">
+    <button data-nav="dashboard">總覽</button>
+    <button data-nav="plan">今日計畫</button>
+    <button data-nav="grammar">文型</button>
+    <button data-nav="vocab">單字</button>
+    <button data-nav="listening">聽力</button>
+    <button data-nav="speaking">口說</button>
+    <button data-nav="yuju">聽懂 YUJU</button>
+    <button data-nav="errors">錯題複習 <span class="badge" id="dueBadge" hidden></span></button>
+    <button data-nav="settings">設定</button>
+  </nav>
+</header>
+
+<main id="app" class="container" aria-live="polite"></main>
+
+<footer class="site-footer">
+  <p class="footer-brand">Korean Learning Hub</p>
+  <p>學習紀錄保存在你的瀏覽器（localStorage），不收集個人資料。</p>
+</footer>
+
+<script src="assets/js/data-patterns.js"></script>
+<script src="assets/js/data-vocab.js"></script>
+<script src="assets/js/data-listening.js"></script>
+<script src="assets/js/data-speaking.js"></script>
+<script src="assets/js/data-yuju.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
