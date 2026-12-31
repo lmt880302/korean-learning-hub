@@ -19,7 +19,7 @@
     { id: "grammar", name: "문형 文型訓練", sub: "選擇題 · 依弱點動態出題", min: 8 },
     { id: "vocab", name: "단어 每日單字", sub: "今日 10 個實用單字與片語", min: 7 },
     { id: "listening", name: "듣기 聽力練習", sub: "先聽再答 · 訪談與直播語感", min: 7 },
-    { id: "speaking", name: "말하기 口說跟讀", sub: "選最佳回應，再開口跟讀", min: 5 },
+    { id: "speaking", name: "말하기 口說跟讀", sub: "選最佳回應 再開口跟讀", min: 5 },
     { id: "review", name: "복습 錯題複習", sub: "間隔複習到期的錯題", min: 3 }
   ];
 
