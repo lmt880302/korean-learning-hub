@@ -6,7 +6,7 @@
   --surface2:#f1ece1;      /* warm sand tint */
   --ink:#1c1a17;           /* warm near-black */
   --ink2:#4a453e;          /* secondary text */
-  --muted:#7c7562;         /* captions */
+  --muted:#6f6755;         /* captions */
   --gold:#a98a56;          /* muted brass */
   --gold-deep:#8f7142;
   --gold-soft:#e7dcc4;
@@ -23,7 +23,7 @@
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#131210; --surface:#1b1a17; --surface2:#23211c;
-    --ink:#ece5d6; --ink2:#d2cab8; --muted:#a69d88;
+    --ink:#ece5d6; --ink2:#d2cab8; --muted:#b3a98f;
     --gold:#c9ab72; --gold-deep:#d8bf8d; --gold-soft:#3a3324;
     --line:#2d2a23; --line-strong:#403b30;
     --green:#7fb89a; --green-bg:#1c2a22;
@@ -117,6 +117,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{
 .main-nav button:hover{color:var(--ink)}
 .main-nav button.active{color:var(--ink);font-weight:600}
 .main-nav button.active::after{transform:scaleX(1)}
+.badge[hidden]{display:none!important}
 .badge{
   display:inline-block;min-width:18px;text-align:center;
   background:var(--red);color:#fff;border-radius:999px;
@@ -136,7 +137,7 @@ h1{
   font-size:clamp(30px,4.6vw,42px);line-height:1.28;letter-spacing:.005em;
   margin:0 0 14px;max-width:16em;text-wrap:balance;line-break:strict;
 }
-.punct{margin-left:-.16em;letter-spacing:0}
+.punct{margin-left:-.34em;letter-spacing:0}
 h2{
   font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.4;
   margin:52px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);
@@ -295,11 +296,12 @@ textarea{font-family:inherit}
   font-family:var(--serif);font-style:italic;font-size:18.5px;
   line-height:1.7;color:var(--ink2);max-width:520px;margin:18px auto;
 }
-.fam-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fam-row{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;align-items:center;margin-top:16px}
 .fam-row .muted{color:var(--ink2)}
 .fam-row button{
   border:1px solid var(--line-strong);background:transparent;color:var(--ink2);
-  border-radius:999px;padding:10px 24px;font-size:14px;letter-spacing:.06em;min-height:44px;
+  flex:1 1 0;max-width:170px;min-width:0;white-space:nowrap;
+  border-radius:999px;padding:10px 6px;font-size:14px;letter-spacing:.02em;min-height:44px;
   transition:all .22s var(--ease);
 }
 .fam-row button:hover{border-color:var(--gold);color:var(--gold-deep)}
@@ -459,6 +461,26 @@ td:first-child{color:var(--ink)}
   .error-table td[data-label="題目"]{color:var(--ink)}
 }
 
+@media (max-width:860px){
+  .error-table{width:100%;min-width:0}
+  .error-table tr:first-child{display:none}
+  .error-table tr{
+    display:block;padding:14px 16px;margin:0 0 12px;
+    border:1px solid var(--line);border-radius:14px;background:var(--surface2);
+  }
+  .error-table tr:last-child{margin-bottom:2px}
+  .error-table td{
+    display:flex;gap:14px;align-items:baseline;
+    padding:5px 0;border-bottom:none;line-height:1.65;word-break:break-word;
+  }
+  .error-table td::before{
+    content:attr(data-label);flex:none;width:68px;
+    color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.14em;
+  }
+  .error-table td.nowrap{white-space:nowrap}
+  .error-table td[data-label="題目"]{color:var(--ink)}
+}
+
 /* ---------- Korean additions ---------- */
 :root{--ko:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",var(--sans)}
 body{font-family:var(--sans),var(--ko)}
@@ -470,3 +492,13 @@ body{font-family:var(--sans),var(--ko)}
 .reference-answer.ko{font-family:var(--ko)}
 .script-line .ko{font-size:1.02em}
 .excerpt.ko{font-family:var(--ko);line-height:1.9}
+
+.rom-block{display:block;color:var(--muted);font-size:.84em;letter-spacing:.01em;line-height:1.55;margin-top:2px}
+.script-line{display:flex;gap:10px;align-items:flex-start}
+.line-body{flex:1 1 auto;min-width:0}
+.line-body .ko{display:block}
+.line-zh{display:block;color:var(--muted);font-size:.9em;line-height:1.6;margin-top:2px}
+.line-example{display:block;color:var(--ink2);font-size:.94em;margin-top:8px}
+.line-row{display:flex;gap:14px;align-items:flex-start}
+.line-actions{flex:none;display:inline-flex;gap:8px;align-items:center;padding-top:2px}
+.line-actions .btn{white-space:nowrap}

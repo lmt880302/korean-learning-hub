@@ -62,6 +62,13 @@
   }
   function recordAnswer(section, correct) {
     var d = day(); d.answers++; if (correct) d.correct++;
+    /* each answered question ≈ 30s of study; credit it immediately so
+       short sessions still register minutes/history progress */
+    d.minutes += 0.5; state.totalMinutes += 0.5;
+    save();
+  }
+  function creditMinutes(min) {
+    var d = day(); d.minutes += min; state.totalMinutes += min; save();
   }
   function completeSection(id, detail, correct, total) {
     var d = day();
@@ -74,6 +81,8 @@
   }
   function sectionName(id) {
     for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i].name;
+    if (id === "diagnostic") return "聽力診斷";
+    if (id === "yuju") return "聽懂 YUJU";
     return id;
   }
   /* active-time tracking: +0.5 min every 30s while tab visible */
@@ -96,6 +105,7 @@
   }
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
   function rom(t) { return state.showRom && t ? ' <span class="rom">' + esc(t) + "</span>" : ""; }
+  function romBlock(t) { return state.showRom && t ? '<span class="rom-block">' + esc(t) + "</span>" : ""; }
   var toastTimer = null;
   function toast(msg) {
     var el = document.querySelector(".toast");
@@ -162,6 +172,11 @@
 
   /* ---------- navigation ---------- */
   var current = "dashboard";
+  function scrollTop() {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "instant" }); }
+    catch (e) { window.scrollTo(0, 0); }
+  }
   function nav(view) {
     current = view;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -174,7 +189,7 @@
       errors: viewErrors, settings: viewSettings
     };
     (views[view] || viewDashboard)();
-    window.scrollTo({ top: 0 });
+    scrollTop();
     renderHeader();
   }
   document.querySelectorAll("[data-nav]").forEach(function (b) {
@@ -260,6 +275,8 @@
       }).join("") + "</table></div>" : '<p class="muted">還沒有紀錄，從今日計畫的第一項開始吧。</p>') +
       "</div></div>";
     bindPlan();
+    var db = document.getElementById("diagBtn");
+    if (db) db.addEventListener("click", function () { nav("diagnostic"); });
   }
   function stat(num, label) {
     return '<div class="stat-card"><div class="num">' + esc(num) + '</div><div class="label">' + esc(label) + "</div></div>";
@@ -275,8 +292,6 @@
       planHTML() +
       (doneCount === 5 ? '<div class="card center-card"><p class="eyebrow" style="justify-content:center">Complete</p><h2>今日計畫全部完成</h2><p class="muted">保持節奏，明天見。想多練一點也可以從上方選單自由練習。</p></div>' : "");
     bindPlan();
-    var db = document.getElementById("diagBtn");
-    if (db) db.addEventListener("click", function () { nav("diagnostic"); });
   }
 
   /* ---------- generic quiz renderer ---------- */
@@ -459,8 +474,15 @@
     if (flip) flip.addEventListener("click", function () { s.flipped = true; renderVocabCard(); });
     card.querySelectorAll("[data-fam]").forEach(function (b) {
       b.addEventListener("click", function () {
+        var firstMark = state.vocabFam[v.id] === undefined;
         state.vocabFam[v.id] = parseInt(b.getAttribute("data-fam"), 10);
-        save(); renderVocabCard();
+        if (firstMark) creditMinutes(0.5);
+        save();
+        if (s.list.every(function (w) { return state.vocabFam[w.id] !== undefined; }) &&
+            !day().sections.vocab) {
+          completeSection("vocab", "今日 10 個單字", null, null);
+        }
+        renderVocabCard();
       });
     });
     document.getElementById("prevWord").addEventListener("click", function () { s.idx--; s.flipped = false; renderVocabCard(); });
@@ -475,6 +497,7 @@
     });
   }
   function startVocabQuiz() {
+    scrollTop();
     var low = VOCAB.filter(function (v) { return state.vocabFam[v.id] !== undefined && state.vocabFam[v.id] <= 1; });
     var pool = shuffle(low).concat(shuffle(dailyVocab())).concat(shuffle(VOCAB));
     var seen = {}, list = [];
@@ -549,6 +572,7 @@
     });
   }
   function renderListeningPassage(p) {
+    scrollTop();
     var answered = 0, correctCount = 0;
     app.innerHTML =
       '<button class="btn ghost small" id="backBtn">← 回聽力列表</button>' +
@@ -558,9 +582,9 @@
       '<p class="muted small">建議先完整聽一次再作答；聽不懂的地方可以重播。</p>' +
       '<button class="btn ghost small" id="transcriptBtn">顯示逐字稿（作答後建議）</button>' +
       '<div id="transcript" hidden style="margin-top:16px">' +
-      p.script.map(function (l) { return '<p class="script-line"><span class="sp">' + esc(l.speaker) + '</span><span class="ko">' + esc(l.text) + "</span>" + rom(l.rom) + '<br><span class="muted small">' + esc(l.zh) + '</span> <button class="btn ghost small" data-shadow="' + esc(l.text) + '">跟讀</button></p>'; }).join("") +
+      p.script.map(function (l) { return '<div class="script-line"><span class="sp">' + esc(l.speaker) + '</span><span class="line-body"><span class="ko">' + esc(l.text) + "</span>" + romBlock(l.rom) + '<span class="line-zh">' + esc(l.zh) + '</span></span><span class="line-actions"><button class="btn ghost small" data-shadow="' + esc(l.text) + '">跟讀</button></span></div>'; }).join("") +
       "<h3>重點片語</h3>" + p.phrases.map(function (ph) {
-        return '<div class="phrase-row"><span class="en ko">' + esc(ph.ko) + "</span>" + rom(ph.rom) + ' <span class="muted">— ' + esc(ph.zh) + '</span> <button class="btn ghost small" data-shadow="' + esc(ph.ko) + '">播放</button></div>';
+        return '<div class="phrase-row line-row"><span class="line-body"><span class="en ko">' + esc(ph.ko) + "</span>" + romBlock(ph.rom) + '<span class="line-zh">' + esc(ph.zh) + '</span></span><span class="line-actions"><button class="btn ghost small" data-shadow="' + esc(ph.ko) + '">播放</button></span></div>';
       }).join("") + "</div></div>" +
       p.questions.map(function (q, i) {
         return '<div class="card" id="lq' + i + '">' + quizHTML(q, '<span class="chip gold">聽力理解 ' + (i + 1) + "</span>") + "</div>";
@@ -634,6 +658,7 @@
     });
   }
   function renderSpeakingScenario(s) {
+    scrollTop();
     var item = { q: s.prompt, options: s.choices, answer: s.answer, explain: s.choiceExplain };
     app.innerHTML =
       '<button class="btn ghost small" id="backBtn">← 回口說列表</button>' +
@@ -673,7 +698,7 @@
       try { rec.start(); } catch (e) { out.textContent = "無法啟動語音辨識，請直接跟讀即可。"; }
     });
     document.getElementById("practicedBtn").addEventListener("click", function () {
-      state.speakingDone[s.id] = true; save();
+      state.speakingDone[s.id] = true; creditMinutes(1); save();
       var todayCount = state.history.filter(function (h) { return h.date === todayKey() && h.section === "speaking"; }).length;
       completeSection("speaking", s.title, null, null);
       toast(todayCount >= 1 ? "今日口說完成 ✓" : "完成 1 個情境，再練 1 個就達標");
@@ -699,6 +724,7 @@
     });
   }
   function renderYujuLesson(b) {
+    scrollTop();
     var answered = 0, correctCount = 0;
     app.innerHTML =
       '<button class="btn ghost small" id="backBtn">← 回專區列表</button>' +
@@ -706,8 +732,8 @@
       '<p class="lede">' + esc(b.intro) + "</p>" +
       '<div class="card"><h3 style="margin-top:0">關鍵片語</h3>' +
       b.phrases.map(function (p) {
-        return '<div class="phrase-row"><span class="en ko">' + esc(p.ko) + "</span>" + rom(p.rom) + ' <span class="muted">— ' + esc(p.zh) + '</span><br><span class="muted small ko">“' + esc(p.example) + '”</span> <span class="muted small">' + esc(p.exampleZh) + "</span> " +
-          '<button class="btn ghost small" data-say="' + esc(p.example) + '">播放</button></div>';
+        return '<div class="phrase-row line-row"><span class="line-body"><span class="en ko">' + esc(p.ko) + "</span>" + romBlock(p.rom) + '<span class="line-zh">' + esc(p.zh) + '</span><span class="line-example ko">“' + esc(p.example) + '”</span>' + romBlock(p.exampleRom) + '<span class="line-zh">' + esc(p.exampleZh) + "</span></span>" +
+          '<span class="line-actions"><button class="btn ghost small" data-say="' + esc(p.example) + '">播放</button></span></div>';
       }).join("") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">情境範例：' + esc(b.excerpt.title) + '</h3><p><button class="btn ghost small" id="excerptPlay">播放範例</button></p>' +
       '<div class="excerpt ko">' + esc(b.excerpt.body) + '</div><div class="excerpt muted">' + esc(b.excerpt.bodyZh) + "</div></div>" +
@@ -728,9 +754,8 @@
         save();
         if (answered === b.quiz.length) {
           state.yujuDone[b.id] = true;
-          state.history.unshift({ date: todayKey(), section: "yuju", detail: b.topic, correct: correctCount, total: b.quiz.length });
-          state.history = state.history.slice(0, 60);
           save();
+          completeSection("listening", "聽懂 YUJU · " + b.topic, correctCount, b.quiz.length);
           document.getElementById("yujuDoneBox").innerHTML =
             '<div class="card center-card"><h2>' + correctCount + " / " + b.quiz.length + ' 答對 · 本課完成 ✓</h2>' +
             '<button class="btn" id="yujuBack">回專區列表</button></div>';
@@ -787,6 +812,7 @@
     });
   }
   function startReview(list) {
+    scrollTop();
     var session = { list: list, idx: 0, correct: 0 };
     app.innerHTML = '<p class="eyebrow">Spaced Review</p><h1>錯題複習</h1><div class="card" id="revCard"></div>';
     renderReviewQ(session);
@@ -865,6 +891,8 @@
       var level = session.correct <= 2 ? 1 : session.correct <= 4 ? 2 : session.correct <= 6 ? 3 : session.correct === 7 ? 4 : 5;
       state.grammarLevel = level;
       state.diagnosticDone = true;
+      state.history.unshift({ date: todayKey(), section: "diagnostic", detail: "聽力診斷 · 起始難度 Lv." + level, correct: session.correct, total: DIAGNOSTIC.length });
+      state.history = state.history.slice(0, 60);
       save(); renderHeader();
       card.innerHTML = '<div class="complete-box"><p class="eyebrow">Diagnostic Complete</p>' +
         '<h2>' + session.correct + " / " + DIAGNOSTIC.length + ' 答對</h2>' +
@@ -886,6 +914,7 @@
     document.getElementById("diagSlow").addEventListener("click", function () { speak(item.ko, 0.7); });
     speak(item.ko, 0.92);
     bindQuiz(card, quizItem, function (correct) {
+      recordAnswer("diagnostic", correct);
       if (correct) session.correct++;
       var nb = document.getElementById("diagNext");
       nb.disabled = false;
