@@ -735,7 +735,7 @@
         return '<div class="phrase-row line-row"><span class="line-body"><span class="en ko">' + esc(p.ko) + "</span>" + romBlock(p.rom) + '<span class="line-zh">' + esc(p.zh) + '</span><span class="line-example ko">“' + esc(p.example) + '”</span>' + romBlock(p.exampleRom) + '<span class="line-zh">' + esc(p.exampleZh) + "</span></span>" +
           '<span class="line-actions"><button class="btn ghost small" data-say="' + esc(p.example) + '">播放</button></span></div>';
       }).join("") + "</div>" +
-      '<div class="card"><h3 style="margin-top:0">情境範例：' + esc(b.excerpt.title) + '</h3><p><button class="btn ghost small" id="excerptPlay">播放範例</button></p>' +
+      '<div class="card"><h3 style="margin-top:0">情境範例：' + esc(String(b.excerpt.title).replace(/^範例[:：]\s*/,'')) + '</h3><p><button class="btn ghost small" id="excerptPlay">播放範例</button></p>' +
       '<div class="excerpt ko">' + esc(b.excerpt.body) + '</div><div class="excerpt muted">' + esc(b.excerpt.bodyZh) + "</div></div>" +
       "<h2>小測驗</h2>" +
       b.quiz.map(function (q, i) {

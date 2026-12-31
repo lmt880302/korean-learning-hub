@@ -421,8 +421,8 @@ td:first-child{color:var(--ink)}
   .header-inner{padding:16px 20px 2px}
   .main-nav{
     padding:6px 56px 0 20px;
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%);
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 96px),transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 96px),transparent 100%);
   }
   .brand-mark{width:38px;height:38px;font-size:20px}
   .brand-text{font-size:18px}
@@ -502,3 +502,5 @@ body{font-family:var(--sans),var(--ko)}
 .line-row{display:flex;gap:14px;align-items:flex-start}
 .line-actions{flex:none;display:inline-flex;gap:8px;align-items:center;padding-top:2px}
 .line-actions .btn{white-space:nowrap}
+
+.ko,.line-body,.word-card .word{word-break:keep-all}
